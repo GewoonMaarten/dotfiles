@@ -143,7 +143,23 @@
       base_url = "https://api.mistral.ai/v1";
       key_env = "MISTRAL_API_KEY";
     };
-    
+
+    # Guardrails: Require approval for dangerous commands
+    settings.agent = {
+      requireApprovalForDangerousCommands = true;
+      dangerousCommands = {
+        rm = true;
+        git = {
+          push = true;
+          reset = true;
+          rebase = true;
+        };
+        dd = true;
+        mv = true;
+        chmod = true;
+      };
+    };
+
     environmentFiles = [ 
       config.sops.secrets."hermes-env".path 
     ];
