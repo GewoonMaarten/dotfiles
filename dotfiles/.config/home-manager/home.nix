@@ -34,7 +34,14 @@
     # (pkgs.writeShellScriptBin "my-hello" ''
     #   echo "Hello, ${config.home.username}!"
     # '')
+    pkgs.age
     pkgs.fastfetch
+    pkgs.sops
+    pkgs.zsh-autocomplete
+  ];
+
+  home.sessionPath = [
+    "$HOME/.platformio/penv/bin"
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
@@ -74,13 +81,60 @@
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
+  
+  programs.zsh = {
+    enable = true;
+    enableCompletion = false;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
+    antidote = {
+      enable = true;
+      plugins = [
+        "marlonrichert/zsh-autocomplete"
+      ];
+    };
+
+    initContent = ''
+      fastfetch
+    '';
+  };
+  programs.starship = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
   programs.alacritty.enable = true;
-  programs.starship.enable = true;
   programs.neovim.enable = true;
   
   services.gpg-agent = {
     enable = true;
     defaultCacheTtl = 1800;
     enableSshSupport = true;
+  };
+
+  sops = {
+    defaultSopsFile = ./secrets.yaml;
+    age.keyFile = "/home/maarten/.config/sops/age/keys.txt";
+
+    secrets."hermes-env" = {
+      format = "yaml";
+    };
+  };
+
+  # https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup#add-the-flake-input-1
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true;
+
+    settings.model = {
+      provider = "custom";
+      default = "mistral-small-latest";
+      base_url = "https://api.mistral.ai/v1";
+      key_env = "MISTRAL_API_KEY";
+    };
+    
+    environmentFiles = [ 
+      config.sops.secrets."hermes-env".path 
+    ];
   };
 }
