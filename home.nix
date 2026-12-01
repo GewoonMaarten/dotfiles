@@ -47,17 +47,40 @@
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
   home.file = {
-    # # Building this configuration will create a copy of 'dotfiles/screenrc' in
-    # # the Nix store. Activating the configuration will then make '~/.screenrc' a
-    # # symlink to the Nix store copy.
-    # ".screenrc".source = dotfiles/screenrc;
+    # Shell config
+    ".zshrc".source = ./dotfiles/.zshrc;
 
-    # # You can also set the file content immediately.
-    # ".gradle/gradle.properties".text = ''
-    #   org.gradle.console=verbose
-    #   org.gradle.daemon.idletimeout=3600000
-    # '';
+    # Config directory files
+    ".config/alacritty/alacritty.toml".source = ./dotfiles/.config/alacritty/alacritty.toml;
+    ".config/alacritty/oxocarbon.toml".source = ./dotfiles/.config/alacritty/oxocarbon.toml;
+    ".config/fastfetch/config.jsonc".source = ./dotfiles/.config/fastfetch/config.jsonc;
+
+    # Neovim (managed as individual files)
+    ".config/nvim/init.lua".source = ./dotfiles/.config/nvim/init.lua;
+    ".config/nvim/.neoconf.json".source = ./dotfiles/.config/nvim/.neoconf.json;
+    ".config/nvim/lazy-lock.json".source = ./dotfiles/.config/nvim/lazy-lock.json;
+    ".config/nvim/lazyvim.json".source = ./dotfiles/.config/nvim/lazyvim.json;
+    ".config/nvim/stylua.toml".source = ./dotfiles/.config/nvim/stylua.toml;
+
+    # Nix config
+    ".config/nix/nix.conf".source = ./dotfiles/.config/nix/nix.conf;
+
+    # Wayland-specific files
+    ".config/environment.d/gdk.conf".source = ./wayland/.config/environment.d/gdk.conf;
   };
+
+  # Activation script to handle directories that can't be managed by home.file
+  home.activation.setupDotfiles = ''
+    # Create parent directories if they don't exist
+    mkdir -p ~/.config
+    mkdir -p ~/.local/share
+
+    # Remove existing symlinks/directories to avoid conflicts
+    rm -rf ~/.local/share/fonts
+
+    # Create symlinks for directories using absolute paths
+    ln -s /home/maarten/dev/Personal/dotfiles/dotfiles/.local/share/fonts ~/.local/share/fonts
+  '';
 
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
@@ -104,7 +127,7 @@
   };
 
   programs.alacritty.enable = true;
-  programs.neovim.enable = true;
+  programs.neovim.enable = false;
   
   services.gpg-agent = {
     enable = true;
