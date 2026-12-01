@@ -36,6 +36,7 @@
     # '')
     pkgs.age
     pkgs.fastfetch
+    pkgs.nerd-fonts.jetbrains-mono
     pkgs.sops
     pkgs.zsh-autocomplete
   ];
@@ -68,19 +69,6 @@
     # Wayland-specific files
     ".config/environment.d/gdk.conf".source = ./wayland/.config/environment.d/gdk.conf;
   };
-
-  # Activation script to handle directories that can't be managed by home.file
-  home.activation.setupDotfiles = ''
-    # Create parent directories if they don't exist
-    mkdir -p ~/.config
-    mkdir -p ~/.local/share
-
-    # Remove existing symlinks/directories to avoid conflicts
-    rm -rf ~/.local/share/fonts
-
-    # Create symlinks for directories using absolute paths
-    ln -s /home/maarten/dev/Personal/dotfiles/dotfiles/.local/share/fonts ~/.local/share/fonts
-  '';
 
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a

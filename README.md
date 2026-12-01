@@ -32,7 +32,3 @@ Managed by [Nix Home Manager](https://github.com/nix-community/home-manager).
 ## Usage
 
 - **Apply changes**: `home-manager switch --flake .#maarten`
-
-## Notes
-
-- The `fonts` directory is symlinked via an activation script.
